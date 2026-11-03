@@ -1,20 +1,338 @@
-<html>
-  <head>
-    <link rel="stylesheet" href="main.css">
-    <script src="udftd.js" defer></script> 
-  </head>
-  <body>
-    <div class="container">
-        <h1>Мои задачи</h1>
-        
-        <!-- Форма добавления задачи -->
-        <div class="input-group">
-            <input type="text" id="taskInput" placeholder="Что нужно сделать?">
-            <button id="addTaskBtn">Добавить</button>
-        </div>
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Supabase Auth</title>
+  <style>
+    /* Базовые настройки и шрифты */
+    :root {
+      --primary-color: #3ecf8e; /* Фирменный зеленый цвет Supabase */
+      --primary-hover: #36b37e;
+      --bg-color: #f4f6f8;
+      --card-bg: #ffffff;
+      --text-main: #1f2937;
+      --text-muted: #6b7280;
+      --border-color: #d1d5db;
+      --error-color: #ef4444;
+    }
 
-        <!-- Список задач -->
-        <ul id="taskList"></ul>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      line-height: 1.5;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 20px;
+    }
+
+    /* Контейнер */
+    .container {
+      background-color: var(--card-bg);
+      width: 100%;
+      max-width: 600px;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      text-align: center;
+    }
+
+    h2 {
+      font-size: 1.25rem;
+      font-weight: 600;
+      margin-top: 30px;
+      margin-bottom: 15px;
+      padding-bottom: 5px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    /* Статус авторизации */
+    #authStatus {
+      text-align: center;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 30px;
+      padding: 10px;
+      background-color: var(--bg-color);
+      border-radius: 6px;
+    }
+
+    /* Формы */
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      font-size: 1rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: var(--primary-color);
+      box-shadow: 0 0 0 3px rgba(62, 207, 142, 0.2);
+    }
+
+    /* Кнопки */
+    button {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 6px;
+      font-size: 1rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+      background-color: var(--primary-color);
+      color: #ffffff;
+    }
+
+    button:hover:not(:disabled) {
+      background-color: var(--primary-hover);
+    }
+
+    button:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+
+    button:disabled {
+      background-color: var(--border-color);
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    /* Кнопка "Выйти" делаем второстепенной */
+    #signOutButton {
+      background-color: #ffffff;
+      color: var(--text-main);
+      border: 1px solid var(--border-color);
+    }
+    #signOutButton:hover:not(:disabled) {
+      background-color: var(--bg-color);
+    }
+
+    /* Блок действий (Загрузить, Выйти) */
+    .actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 30px;
+      margin-bottom: 20px;
+    }
+    
+    .actions button {
+      flex: 1;
+    }
+
+    /* Сообщения об ошибках и статусах */
+    #message {
+      font-size: 0.95rem;
+      min-height: 20px;
+      color: var(--text-muted);
+      margin-top: 15px;
+      text-align: center;
+    }
+    
+    /* Вывод данных (JSON) */
+    pre {
+      background-color: #1e293b;
+      color: #e2e8f0;
+      padding: 20px;
+      border-radius: 8px;
+      overflow-x: auto;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9rem;
+      margin-top: 20px;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    /* Утилиты */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  
+  <div class="container">
+    <h1>Регистрация и вход</h1>
+    <p id="authStatus">Проверяю сессию…</p>
+
+    <h2>Создать аккаунт (Sign up)</h2>
+    <form id="signUpForm">
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Пароль (мин. 6 символов)" required minlength="6">
+      <button type="submit">Зарегистрироваться</button>
+    </form>
+
+    <h2>Вход (Sign in)</h2>
+    <form id="signInForm">
+      <input name="email" type="email" placeholder="Email" required>
+      <input name="password" type="password" placeholder="Пароль" required>
+      <button type="submit">Войти</button>
+    </form>
+
+    <p id="message" role="status"></p>
+
+    <div class="actions">
+      <button id="loadButton" type="button" disabled>Загрузить данные из Users_</button>
+      <button id="signOutButton" type="button" disabled>Выйти</button>
     </div>
-  </body>
+
+    <pre id="results" class="hidden"></pre>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script>
+    const client = supabase.createClient(
+      "https://tavqhdrqocxqbcpxmpmk.supabase.co",
+      "sb_publishable_6IWNSolFd6yguQMkyeOUEA_-8f68GwO"
+    );
+
+    const authStatus = document.getElementById("authStatus");
+    const message = document.getElementById("message");
+    const results = document.getElementById("results");
+    const loadButton = document.getElementById("loadButton");
+    const signOutButton = document.getElementById("signOutButton");
+
+    function showUser(user) {
+      if (user) {
+        authStatus.textContent = `👤 Вы вошли как: ${user.email}`;
+        authStatus.style.color = "var(--primary-color)";
+        loadButton.disabled = false;
+        signOutButton.disabled = false;
+      } else {
+        authStatus.textContent = "Вы не вошли в систему";
+        authStatus.style.color = "var(--text-muted)";
+        loadButton.disabled = true;
+        signOutButton.disabled = true;
+        results.classList.add("hidden");
+      }
+    }
+
+    async function loadUsers() {
+      message.textContent = "Загрузка...";
+      results.classList.remove("hidden");
+      
+      const { data, error } = await client
+        .from("Users_")
+        .select("*");
+
+      if (error) {
+        message.textContent = `❌ Ошибка загрузки: ${error.message}`;
+        message.style.color = "var(--error-color)";
+        results.textContent = "";
+        return;
+      }
+
+      results.textContent = JSON.stringify(data, null, 2);
+      message.textContent = `✅ Загружено записей: ${data.length}`;
+      message.style.color = "var(--primary-hover)";
+    }
+
+    document.getElementById("signUpForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Обработка...";
+      message.style.color = "var(--text-muted)";
+
+      const formData = new FormData(event.currentTarget);
+      const email = formData.get("email");
+      const password = formData.get("password");
+
+      const { data, error } = await client.auth.signUp({ email, password });
+
+      if (error) {
+        message.textContent = `❌ Ошибка регистрации: ${error.message}`;
+        message.style.color = "var(--error-color)";
+        return;
+      }
+
+      if (data.session) {
+        showUser(data.user);
+        message.textContent = "✅ Аккаунт создан, вы вошли.";
+        message.style.color = "var(--primary-hover)";
+      } else {
+        message.textContent = "✉️ Регистрация отправлена. Проверьте почту и подтвердите email, затем войдите.";
+        message.style.color = "var(--text-main)";
+      }
+    });
+
+    document.getElementById("signInForm").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      message.textContent = "Вход...";
+      message.style.color = "var(--text-muted)";
+
+      const formData = new FormData(event.currentTarget);
+      const email = formData.get("email");
+      const password = formData.get("password");
+
+      const { data, error } = await client.auth.signInWithPassword({
+        email,
+        password
+      });
+
+      if (error) {
+        message.textContent = `❌ Ошибка входа: ${error.message}`;
+        message.style.color = "var(--error-color)";
+        return;
+      }
+
+      showUser(data.user);
+      message.textContent = "✅ Вы успешно вошли.";
+      message.style.color = "var(--primary-hover)";
+    });
+
+    loadButton.addEventListener("click", loadUsers);
+
+    signOutButton.addEventListener("click", async () => {
+      const { error } = await client.auth.signOut();
+
+      if (error) {
+        message.textContent = `❌ Ошибка выхода: ${error.message}`;
+        message.style.color = "var(--error-color)";
+        return;
+      }
+
+      showUser(null);
+      results.textContent = "";
+      message.textContent = "Вы вышли из аккаунта.";
+      message.style.color = "var(--text-muted)";
+    });
+
+    // Проверяем, есть ли уже активная сессия
+    client.auth.getSession().then(({ data, error }) => {
+      if (error) {
+        authStatus.textContent = `Ошибка проверки сессии: ${error.message}`;
+        authStatus.style.color = "var(--error-color)";
+        return;
+      }
+      showUser(data.session?.user ?? null);
+    });
+
+    // Обновляем отображение при изменении состояния авторизации
+    client.auth.onAuthStateChange((_event, session) => {
+      showUser(session?.user ?? null);
+    });
+  </script>
+</body>
 </html>
