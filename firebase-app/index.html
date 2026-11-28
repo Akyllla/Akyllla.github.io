@@ -82,7 +82,7 @@
     // 4. Вход через всплывающее окно GitHub
     document.getElementById("loginGithubBtn").addEventListener("click", () => {
       signInWithPopup(auth, githubProvider)
-        .then(res => alert(`Вы зашли как: ${res.user.displayName}`))
+        .then(res => console.dir(res.user))
         .catch(err => alert("Ошибка GitHub: " + err.message));
     });
   </script>
