@@ -1,1 +1,91 @@
-пр
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <title>Вход через Firebase</title>
+  <style>
+    body { font-family: sans-serif; padding: 20px; max-width: 350px; display: flex; flex-direction: column; gap: 15px; margin: 0 auto; }
+    input, button { padding: 10px; font-size: 16px; width: 100%; box-sizing: border-box; border-radius: 5px; }
+    .social-btns { display: flex; flex-direction: column; gap: 8px; margin-top: 15px; }
+  </style>
+</head>
+<body>
+
+  <h2>Вход по почте</h2>
+  <input type="email" id="email" placeholder="Email">
+  <input type="password" id="password" placeholder="Пароль">
+  <button id="loginEmailBtn" style="background: #007bff; color: white; border: none;">Войти</button>
+  <button id="registerEmailBtn" style="background: none; border: 1px solid #ccc; margin-top: 5px;">Создать аккаунт</button>
+
+  <div class="social-btns">
+    <h2>Войти через соцсети</h2>
+    <button id="loginGoogleBtn" style="background: #4285F4; color: white; border: none;">Войти через Google</button>
+    <button id="loginGithubBtn" style="background: #24292e; color: white; border: none;">Войти через GitHub</button>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
+    // Импортируем методы авторизации из модуля Auth
+    import { 
+      getAuth, 
+      signInWithEmailAndPassword, 
+      createUserWithEmailAndPassword, 
+      signInWithPopup, 
+      GoogleAuthProvider, 
+      GithubAuthProvider 
+    } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCDuh8R_R5y1TaF9-atI1hKJZabOtD1s0I",
+      authDomain: "wojiaokajia.firebaseapp.com",
+      databaseURL: "https://wojiaokajia-default-rtdb.firebaseio.com",
+      projectId: "wojiaokajia",
+      storageBucket: "wojiaokajia.firebasestorage.app",
+      messagingSenderId: "921768559923",
+      appId: "1:921768559923:web:85c6a3269df7b71c6c2a46"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+
+    // Настраиваем провайдеров для соцсетей
+    const googleProvider = new GoogleAuthProvider();
+    const githubProvider = new GithubAuthProvider();
+
+    // 1. Регистрация нового аккаунта по Email
+    document.getElementById("registerEmailBtn").addEventListener("click", () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      
+      createUserWithEmailAndPassword(auth, email, password)
+        .then(res => alert(`Вы успешно зарегистрированы: ${res.user.email}!`))
+        .catch(err => alert("Ошибка регистрации: " + err.message));
+    });
+
+    // 2. Вход по существующему Email
+    document.getElementById("loginEmailBtn").addEventListener("click", () => {
+      const email = document.getElementById("email").value.trim();
+      const password = document.getElementById("password").value;
+      
+      signInWithEmailAndPassword(auth, email, password)
+        .then(res => alert(`С возвращением, ${res.user.email}!`))
+        .catch(err => alert("Ошибка входа: " + err.message));
+    });
+
+    // 3. Вход через всплывающее окно Google
+    document.getElementById("loginGoogleBtn").addEventListener("click", () => {
+      signInWithPopup(auth, googleProvider)
+        .then(res => alert(`Вы зашли как: ${res.user.displayName}`))
+        .catch(err => alert("Ошибка Google: " + err.message));
+    });
+
+    // 4. Вход через всплывающее окно GitHub
+    document.getElementById("loginGithubBtn").addEventListener("click", () => {
+      signInWithPopup(auth, githubProvider)
+        .then(res => alert(`Вы зашли как: ${res.user.displayName}`))
+        .catch(err => alert("Ошибка GitHub: " + err.message));
+    });
+  </script>
+</body>
+</html>
+
