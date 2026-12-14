@@ -59,16 +59,25 @@ import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/13.2.
 const messaging = getMessaging(app);
 
 // Запрашиваем разрешение у браузера
-Notification.requestPermission().then((permission) => {
+// Запрашиваем разрешение у браузера
+Notification.requestPermission().then(async (permission) => {
   if (permission === 'granted') {
-    // Получаем токен устройства
-    getToken(messaging, { vapidKey: 'BL_uZdSKsuExZMjROqoZ5DBELMA6JciQv1e7ju2VWKjE7RbzdwUBERaDIHOATLS4IS2HRFKoBmmW9Ak47xeLFTA' })
-      .then((currentToken) => {
-        if (currentToken) {
-          console.log("Ваш токен для тестов:", currentToken);
-          // Теперь этот токен можно использовать для отправки тестового пуша!
-        }
+    try {
+      // Регистрируем файл из текущей подпапки firebase-app
+      const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+
+      // Передаем swRegistration в getToken
+      const currentToken = await getToken(messaging, {
+        vapidKey: 'BL_uZdSKsuExZMjROqoZ5DBELMA6JciQv1e7ju2VWKjE7RbzdwUBERaDIHOATLS4IS2HRFKoBmmW9Ak47xeLFTA',
+        serviceWorkerRegistration: swRegistration
       });
+
+      if (currentToken) {
+        console.log("Ваш токен для тестов:", currentToken);
+      }
+    } catch (err) {
+      console.error("Ошибка получения токена:", err);
+    }
   }
 });
 
