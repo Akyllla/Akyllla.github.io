@@ -52,9 +52,11 @@
     const googleProvider = new GoogleAuthProvider();
     const githubProvider = new GithubAuthProvider();
 
-    import { getMessaging, getToken } from "firebase/messaging";
+// Импортируем Messaging через ту же ссылку CDN
+import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
 
-const messaging = getMessaging();
+// Передаем объект app в функцию getMessaging
+const messaging = getMessaging(app);
 
 // Запрашиваем разрешение у браузера
 Notification.requestPermission().then((permission) => {
