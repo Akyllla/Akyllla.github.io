@@ -1,11 +1,23 @@
-importScripts('https://www.gstatic.com/firebasejs/10.0.0/firebase-app-compat.js');
-importScripts('https://www.gstatic.com/firebasejs/10.0.0/firebase-messaging-compat.js');
+importScripts('https://gstatic.com');
+importScripts('https://gstatic.com');
 
 firebase.initializeApp({
-  apiKey: "BL_uZdSKsuExZMjROqoZ5DBELMA6JciQv1e7ju2VWKjE7RbzdwUBERaDIHOATLS4IS2HRFKoBmmW9Ak47xeLFTA",
+  apiKey: "AIzaSyCDuh8R_R5y1TaF9-atI1hKJZabOtD1s0I", // <-- Исправлено на правильный apiKey!
+  authDomain: "wojiaokajia.firebaseapp.com",
   projectId: "wojiaokajia",
+  storageBucket: "wojiaokajia.firebasestorage.app",
   messagingSenderId: "921768559923",
   appId: "1:921768559923:web:85c6a3269df7b71c6c2a46"
 });
 
 const messaging = firebase.messaging();
+
+// Обработка уведомлений, когда сайт закрыт или в фоне
+messaging.onBackgroundMessage((payload) => {
+  console.log('Получено фоновое сообщение:', payload);
+  const title = payload.notification?.title || 'Новое уведомление';
+  const options = {
+    body: payload.notification?.body || 'Текст сообщения',
+  };
+  self.registration.showNotification(title, options);
+});
