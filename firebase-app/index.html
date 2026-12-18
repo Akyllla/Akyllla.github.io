@@ -77,9 +77,10 @@
           });
 
           if (currentToken) {
-             const tokenRef = ref(database, 'fcm_tokens/');
+             const tokenRef = ref(database, 'fcm_tokens/' + user.uid);
       await set(tokenRef, {
         token: currentToken,
+        email: user.email,
         updatedAt: Date.now()
       });
       console.log('FCM Токен получен:', currentToken);
