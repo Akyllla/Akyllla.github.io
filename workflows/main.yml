@@ -1,0 +1,42 @@
+name: Build and Push Flutter Web
+
+# Запуск при каждом пуше в ветку main
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Клонируем код из репозитория
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Устанавливаем Flutter
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 3. Создаем недостающие файлы проекта (например, папку web/, если её нет)
+      - name: Create Web platform files
+        run: flutter create .
+
+      # 4. Скачиваем зависимости
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 5. Собираем релизную версию сайта (результат появится в build/web)
+      - name: Build Web
+        run: flutter build web
+
+      # 6. Коммитим и пушим папку build/web обратно в репозиторий
+      - name: Commit and Push build/web
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add build/web -f
+          git commit -m "Auto-build: update build/web [skip ci]" || echo "No changes to commit"
+          git push
