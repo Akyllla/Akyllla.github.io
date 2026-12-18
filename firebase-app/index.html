@@ -25,7 +25,6 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-app.js";
-    // Импортируем методы авторизации из модуля Auth
     import { 
       getAuth, 
       signInWithEmailAndPassword, 
@@ -34,6 +33,11 @@
       GoogleAuthProvider, 
       GithubAuthProvider 
     } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-auth.js";
+    import { 
+      getMessaging, 
+      getToken, 
+      onMessage 
+    } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCDuh8R_R5y1TaF9-atI1hKJZabOtD1s0I",
@@ -47,42 +51,38 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const messaging = getMessaging(app);
 
-    // Настраиваем провайдеров для соцсетей
+    // Обработчик уведомлений, когда вкладка открыта
+    onMessage(messaging, (payload) => {
+      console.log('Уведомление при открытой вкладке:', payload);
+      new Notification(payload.notification?.title || 'Уведомление', {
+        body: payload.notification?.body || 'Сообщение получено!'
+      });
+    });
+
+    // Запрос прав и получение токена
+    Notification.requestPermission().then(async (permission) => {
+      if (permission === 'granted') {
+        try {
+          const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+          const currentToken = await getToken(messaging, {
+            vapidKey: 'BL_uZdSKsuExZMjROqoZ5DBELMA6JciQv1e7ju2VWKjE7RbzdwUBERaDIHOATLS4IS2HRFKoBmmW9Ak47xeLFTA',
+            serviceWorkerRegistration: swRegistration
+          });
+
+          if (currentToken) {
+            console.log("Ваш токен для тестов:", currentToken);
+          }
+        } catch (err) {
+          console.error("Ошибка получения токена:", err);
+        }
+      }
+    });
+
     const googleProvider = new GoogleAuthProvider();
     const githubProvider = new GithubAuthProvider();
 
-// Импортируем Messaging через ту же ссылку CDN
-import { getMessaging, getToken } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
-
-// Передаем объект app в функцию getMessaging
-const messaging = getMessaging(app);
-
-// Запрашиваем разрешение у браузера
-// Запрашиваем разрешение у браузера
-Notification.requestPermission().then(async (permission) => {
-  if (permission === 'granted') {
-    try {
-      // Регистрируем файл из текущей подпапки firebase-app
-      const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
-
-      // Передаем swRegistration в getToken
-      const currentToken = await getToken(messaging, {
-        vapidKey: 'BL_uZdSKsuExZMjROqoZ5DBELMA6JciQv1e7ju2VWKjE7RbzdwUBERaDIHOATLS4IS2HRFKoBmmW9Ak47xeLFTA',
-        serviceWorkerRegistration: swRegistration
-      });
-
-      if (currentToken) {
-        console.log("Ваш токен для тестов:", currentToken);
-      }
-    } catch (err) {
-      console.error("Ошибка получения токена:", err);
-    }
-  }
-});
-
-
-    // 1. Регистрация нового аккаунта по Email
     document.getElementById("registerEmailBtn").addEventListener("click", () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -92,7 +92,6 @@ Notification.requestPermission().then(async (permission) => {
         .catch(err => alert("Ошибка регистрации: " + err.message));
     });
 
-    // 2. Вход по существующему Email
     document.getElementById("loginEmailBtn").addEventListener("click", () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
@@ -102,14 +101,12 @@ Notification.requestPermission().then(async (permission) => {
         .catch(err => alert("Ошибка входа: " + err.message));
     });
 
-    // 3. Вход через всплывающее окно Google
     document.getElementById("loginGoogleBtn").addEventListener("click", () => {
       signInWithPopup(auth, googleProvider)
         .then(res => alert(`Вы зашли как: ${res.user.displayName}`))
         .catch(err => alert("Ошибка Google: " + err.message));
     });
 
-    // 4. Вход через всплывающее окно GitHub
     document.getElementById("loginGithubBtn").addEventListener("click", () => {
       signInWithPopup(auth, githubProvider)
         .then(res => console.dir(res.user))
@@ -118,4 +115,3 @@ Notification.requestPermission().then(async (permission) => {
   </script>
 </body>
 </html>
-
