@@ -35,9 +35,9 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      # 6. Собираем Web (результат в build/web)
+      # 6. Собираем Web с правильным путём для GitHub Pages
       - name: Build Web
-        run: flutter build web
+        run: flutter build web --base-href "/build/web/"
 
       # 7. Собираем Android APK (результат в build/app/outputs/flutter-apk/app-release.apk)
       - name: Build APK
