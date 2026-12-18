@@ -1,5 +1,6 @@
-importScripts('https://gstatic.com');
-importScripts('https://gstatic.com');
+const base = 'https://www.gstatic.com' + '/firebasejs/10.14.1/';
+importScripts(base + 'firebase-app-compat.js');
+importScripts(base + 'firebase-messaging-compat.js');
 
 firebase.initializeApp({
   apiKey: "AIzaSyCDuh8R_R5y1TaF9-atI1hKJZabOtD1s0I", // <-- Исправлено на правильный apiKey!
