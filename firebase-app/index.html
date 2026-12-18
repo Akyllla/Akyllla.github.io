@@ -62,10 +62,14 @@
     });
 
     // Запрос прав и получение токена
+       // Запрос прав и получение токена
     Notification.requestPermission().then(async (permission) => {
       if (permission === 'granted') {
         try {
-          const swRegistration = await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+          await navigator.serviceWorker.register('./firebase-messaging-sw.js');
+          // Ждем, пока Service Worker полностью активируется
+          const swRegistration = await navigator.serviceWorker.ready;
+
           const currentToken = await getToken(messaging, {
             vapidKey: 'BL_uZdSKsuExZMjROqoZ5DBELMA6JciQv1e7ju2VWKjE7RbzdwUBERaDIHOATLS4IS2HRFKoBmmW9Ak47xeLFTA',
             serviceWorkerRegistration: swRegistration
@@ -79,6 +83,7 @@
         }
       }
     });
+
 
     const googleProvider = new GoogleAuthProvider();
     const githubProvider = new GithubAuthProvider();
