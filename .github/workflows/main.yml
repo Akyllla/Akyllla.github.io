@@ -1,0 +1,60 @@
+name: Build Flutter Web and APK
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # 1. Скачиваем код репозитория
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      # 2. Устанавливаем Java 17 (обязательно для сборки Android APK)
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      # 3. Устанавливаем Flutter
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      # 4. Генерируем недостающие папки платформ (если их нет в репо)
+      - name: Create platform files
+        run: flutter create .
+
+      # 5. Скачиваем зависимости
+      - name: Install dependencies
+        run: flutter pub get
+
+      # 6. Собираем Web (результат в build/web)
+      - name: Build Web
+        run: flutter build web
+
+      # 7. Собираем Android APK (результат в build/app/outputs/flutter-apk/app-release.apk)
+      - name: Build APK
+        run: flutter build apk --release
+
+      # 8. Загружаем APK как артефакт (чтобы можно было скачать прямо со страницы Actions)
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-release-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+
+      # 9. Пушим папку build/web и APK обратно в репозиторий (с [skip ci], чтобы не зациклилось)
+      - name: Commit and Push build/web and APK
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@https://github.com"
+          git add build/web -f
+          git add build/app/outputs/flutter-apk/app-release.apk -f
+          git commit -m "Auto-build: update web and apk [skip ci]" || echo "No changes to commit"
+          git push
