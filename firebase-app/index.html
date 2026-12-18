@@ -62,6 +62,10 @@
       });
     });
 
+
+
+
+   function askPermission(user) { 
     // Запрос прав и получение токена
        // Запрос прав и получение токена
     Notification.requestPermission().then(async (permission) => {
@@ -91,7 +95,7 @@
         }
       }
     });
-
+  }
 
     const googleProvider = new GoogleAuthProvider();
     const githubProvider = new GithubAuthProvider();
@@ -116,7 +120,7 @@
 
     document.getElementById("loginGoogleBtn").addEventListener("click", () => {
       signInWithPopup(auth, googleProvider)
-        .then(function(res) { alert(`Вы зашли как: ${res.user.displayName}`); askPermission(res.user)})
+        .then( function(res) {  alert(`Вы зашли как: `);  askPermission(res.user)})
         .catch(err => alert("Ошибка Google: " + err.message));
     });
 
