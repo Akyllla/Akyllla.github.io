@@ -26,9 +26,10 @@ jobs:
           channel: stable
           cache: true
 
-      # 4. Генерируем недостающие папки платформ (если их нет в репо)
+      # 4. Генерируем недостающие папки платформ с корректным именем проекта
       - name: Create platform files
-        run: flutter create .
+        run: flutter create --project-name my_flutter_app .
+
 
       # 5. Скачиваем зависимости
       - name: Install dependencies
