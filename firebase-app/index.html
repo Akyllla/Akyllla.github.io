@@ -100,12 +100,15 @@
     const googleProvider = new GoogleAuthProvider();
     const githubProvider = new GithubAuthProvider();
 
-    document.getElementById("registerEmailBtn").addEventListener("click", () => {
+        document.getElementById("registerEmailBtn").addEventListener("click", () => {
       const email = document.getElementById("email").value.trim();
       const password = document.getElementById("password").value;
       
       createUserWithEmailAndPassword(auth, email, password)
-        .then(res => alert(`Вы успешно зарегистрированы: ${res.user.email}!`))
+        .then(res => {
+          alert(`Вы успешно зарегистрированы: ${res.user.email}!`);
+          askPermission(res.user);
+        })
         .catch(err => alert("Ошибка регистрации: " + err.message));
     });
 
@@ -114,21 +117,31 @@
       const password = document.getElementById("password").value;
       
       signInWithEmailAndPassword(auth, email, password)
-        .then(res => alert(`С возвращением, ${res.user.email}!`))
+        .then(res => {
+          alert(`С возвращением, ${res.user.email}!`);
+          askPermission(res.user);
+        })
         .catch(err => alert("Ошибка входа: " + err.message));
     });
 
     document.getElementById("loginGoogleBtn").addEventListener("click", () => {
       signInWithPopup(auth, googleProvider)
-        .then( function(res) {  alert(`Вы зашли как: `);  askPermission(res.user)})
+        .then(res => {
+          alert(`Вы зашли как: ${res.user.displayName || res.user.email}`);
+          askPermission(res.user);
+        })
         .catch(err => alert("Ошибка Google: " + err.message));
     });
 
     document.getElementById("loginGithubBtn").addEventListener("click", () => {
       signInWithPopup(auth, githubProvider)
-        .then(res => console.dir(res.user))
+        .then(res => {
+          alert(`Вы зашли через GitHub: ${res.user.displayName || res.user.email}`);
+          askPermission(res.user);
+        })
         .catch(err => alert("Ошибка GitHub: " + err.message));
     });
+
   </script>
 </body>
 </html>
