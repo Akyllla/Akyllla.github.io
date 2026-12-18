@@ -1,6 +1,6 @@
 {
-    "name": "akyllla_github_io",
-    "short_name": "t2wixs_github_io",
+    "name": "my_flutter_app",
+    "short_name": "my_flutter_app",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
