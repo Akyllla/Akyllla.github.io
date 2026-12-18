@@ -38,6 +38,7 @@
       getToken, 
       onMessage 
     } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-messaging.js";
+ import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/13.2.0/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyCDuh8R_R5y1TaF9-atI1hKJZabOtD1s0I",
@@ -52,7 +53,7 @@
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
     const messaging = getMessaging(app);
-
+    const database = getDatabase(app); 
     // Обработчик уведомлений, когда вкладка открыта
     onMessage(messaging, (payload) => {
       console.log('Уведомление при открытой вкладке:', payload);
@@ -76,6 +77,12 @@
           });
 
           if (currentToken) {
+             const tokenRef = ref(database, 'fcm_tokens/');
+      await set(tokenRef, {
+        token: currentToken,
+        updatedAt: Date.now()
+      });
+      console.log('FCM Токен получен:', currentToken);
             console.log("Ваш токен для тестов:", currentToken);
           }
         } catch (err) {
